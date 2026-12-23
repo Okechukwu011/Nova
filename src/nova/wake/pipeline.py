@@ -70,12 +70,12 @@ class WakePipeline:
             self.machine.transition(AssistantState.LISTENING)
         return self._after_wake(WakeResult(True, 1.0, "hotkey", phrase=self.detector.phrase), wake_audio)
 
-    def process_chunk(self, chunk: np.ndarray) -> list[PipelineEvent]:
-        events: list[PipelineEvent] = []
+    def collect_utterance(self, chunk: np.ndarray) -> np.ndarray | None:
+        """Buffer listening audio and return a completed utterance, if any."""
         if self.machine.state == AssistantState.PAUSED:
-            return events
+            return None
         if self.machine.state not in {AssistantState.LISTENING, AssistantState.IDLE}:
-            return events
+            return None
         if self.machine.state == AssistantState.IDLE:
             self.machine.transition(AssistantState.LISTENING)
         frame = pcm_to_float(chunk)
@@ -85,8 +85,14 @@ class WakePipeline:
         if vad_event == VadEvent.SPEECH_END and self._buffer:
             audio = np.concatenate(self._buffer)
             self._buffer.clear()
-            events.append(self._handle_utterance(audio))
-        return events
+            return audio
+        return None
+
+    def process_chunk(self, chunk: np.ndarray) -> list[PipelineEvent]:
+        audio = self.collect_utterance(chunk)
+        if audio is None:
+            return []
+        return [self._handle_utterance(audio)]
 
     def process_utterance(self, audio: np.ndarray) -> PipelineEvent:
         """Test helper: treat a full buffer as a completed utterance."""

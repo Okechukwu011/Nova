@@ -18,7 +18,8 @@ pywin32>=306; sys_platform == "win32"
 pycaw>=20240210; sys_platform == "win32"
 comtypes>=1.4; sys_platform == "win32"
 
-# Optional local speech / wake / speaker models (install when available)
+# Optional local speech / wake / speaker models (install when available).
+# The downloadable Windows package bundles faster-whisper and onnxruntime.
 # faster-whisper>=1.0
 # openwakeword>=0.6
 # onnxruntime>=1.17

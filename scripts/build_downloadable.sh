@@ -23,6 +23,9 @@ python3 -m pip download -r "$ROOT/requirements.txt" -d "$WORK/wheels" \
   --platform win_amd64 --python-version 312 --implementation cp --only-binary=:all:
 python3 -m pip download 'pynput>=1.7' pywin32 pycaw comtypes six pywin32-ctypes \
   -d "$WORK/wheels" --platform win_amd64 --python-version 312 --implementation cp --only-binary=:all: --no-deps
+# Bundle offline speech recognition so the downloaded app can transcribe without extra installs.
+python3 -m pip download 'faster-whisper>=1.0' 'onnxruntime>=1.17' \
+  -d "$WORK/wheels" --platform win_amd64 --python-version 312 --implementation cp --only-binary=:all:
 
 rm -rf "$STAGE"
 mkdir -p "$STAGE/runtime/Lib/site-packages" "$STAGE/app"
@@ -91,11 +94,14 @@ x86_64-w64-mingw32-gcc -municode -mwindows \
 # Portable zip
 (
   cd "$ROOT/dist"
-  rm -f Nova-Portable-1.0.0-win64.zip Nova-Portable-1.0.0-win64.zip.part* Nova-Portable-1.0.0-win64.7z
+  rm -f Nova-Portable-1.0.0-win64.zip Nova-Portable-1.0.0-win64.zip.part* \
+        Nova-Portable-1.0.0-win64.7z Nova-Portable-1.0.0-win64.7z.part* \
+        NovaSetup.exe.part*
   zip -qr Nova-Portable-1.0.0-win64.zip NovaPortable
   split -b 90M -d -a 2 Nova-Portable-1.0.0-win64.zip Nova-Portable-1.0.0-win64.zip.part
   if command -v 7z >/dev/null 2>&1; then
     7z a -t7z -mx=7 Nova-Portable-1.0.0-win64.7z NovaPortable >/dev/null
+    split -b 90M -d -a 2 Nova-Portable-1.0.0-win64.7z Nova-Portable-1.0.0-win64.7z.part
   fi
 )
 
@@ -104,6 +110,8 @@ makensis "$ROOT/installer/nova_setup.nsi"
 
 (
   cd "$ROOT/dist"
-  sha256sum NovaSetup.exe Nova-Portable-1.0.0-win64.zip Nova-Portable-1.0.0-win64.7z Nova-Portable-1.0.0-win64.zip.part* > SHA256SUMS.txt
-  ls -lh NovaSetup.exe Nova-Portable-1.0.0-win64.zip Nova-Portable-1.0.0-win64.7z SHA256SUMS.txt
+  split -b 90M -d -a 2 NovaSetup.exe NovaSetup.exe.part
+  sha256sum NovaSetup.exe NovaSetup.exe.part* Nova-Portable-1.0.0-win64.zip Nova-Portable-1.0.0-win64.7z \
+    Nova-Portable-1.0.0-win64.zip.part* Nova-Portable-1.0.0-win64.7z.part* > SHA256SUMS.txt
+  ls -lh NovaSetup.exe NovaSetup.exe.part* Nova-Portable-1.0.0-win64.zip Nova-Portable-1.0.0-win64.7z SHA256SUMS.txt
 )

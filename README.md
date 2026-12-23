@@ -13,9 +13,9 @@ End users do not need Python, Git, or a compiler.
 3. Launch **Nova** from the Start menu or desktop shortcut.
 4. Complete the first-run voice enrollment wizard.
 
-Portable builds are also available as `Nova-Portable-1.0.0-win64.7z`, or as a split zip (`Nova-Portable-1.0.0-win64.zip.part00` + `.part01`). Extract the portable build and run `NovaAssistant.exe`.
+Portable builds are also available as `Nova-Portable-1.0.0-win64.7z`, or as split zip parts. If a download is split, reassemble the parts with `copy /b` as described in `DOWNLOAD.txt`, then extract and run `NovaAssistant.exe`.
 
-Windows 10/11 64-bit and a microphone are required. Allow microphone access when Windows asks.
+Windows 10/11 64-bit and a microphone are required. Allow microphone access when Windows asks. The first speech-recognition use may download a local Whisper model into `%APPDATA%\Nova\models`.
 
 ## Features
 
@@ -108,6 +108,8 @@ That produces:
 
 - `dist/NovaSetup.exe` — installer
 - `dist/Nova-Portable-1.0.0-win64.zip` — portable app
+- `dist/Nova-Portable-1.0.0-win64.7z` — smaller portable archive
+- `dist/Nova-Portable-1.0.0-win64.zip.part00` / `.part01` — split zip for hosts that reject large files
 - `dist/SHA256SUMS.txt`
 
 The GitHub Actions workflow `.github/workflows/build-windows.yml` runs tests, builds the Windows executable, and uploads the artifact.

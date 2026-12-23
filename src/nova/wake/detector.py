@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
@@ -135,19 +136,45 @@ class WhisperTinyWakeBackend(WakeBackend):
 
     def __init__(self) -> None:
         self._model = None
+        self._import_ok = False
+        self._lock = threading.Lock()
         try:
-            from faster_whisper import WhisperModel  # type: ignore
+            import faster_whisper  # noqa: F401  # type: ignore
 
-            self._model = WhisperModel("tiny", device="cpu", compute_type="int8")
+            self._import_ok = True
         except Exception as exc:
             logger.info("Whisper-tiny wake fallback unavailable: %s", exc)
 
     @property
     def available(self) -> bool:
-        return self._model is not None
+        return self._import_ok
+
+    def ensure_loaded(self) -> bool:
+        if self._model is not None:
+            return True
+        if not self._import_ok:
+            return False
+        with self._lock:
+            if self._model is not None:
+                return True
+            try:
+                from faster_whisper import WhisperModel  # type: ignore
+
+                from nova.paths import models_dir
+
+                self._model = WhisperModel(
+                    "tiny",
+                    device="cpu",
+                    compute_type="int8",
+                    download_root=str(models_dir()),
+                )
+                return True
+            except Exception as exc:
+                logger.info("Whisper-tiny model failed to load: %s", exc)
+                return False
 
     def transcribe(self, audio: np.ndarray, sample_rate: int) -> str:
-        if self._model is None:
+        if not self.ensure_loaded() or self._model is None:
             return ""
         data = pcm_to_float(audio)
         segments, _info = self._model.transcribe(data, language="en", beam_size=1, vad_filter=False)

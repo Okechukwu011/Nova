@@ -60,6 +60,7 @@ class NovaApplication:
         self.hotkeys = HotkeyManager()
         self.runtime = self._build_runtime()
         self._paused = False
+        self._wake_busy = False
         self._wire_ui()
 
     def _build_runtime(self) -> AssistantRuntime:
@@ -166,17 +167,39 @@ class NovaApplication:
             return
         state = self.runtime.pipeline.machine.state
         if state == AssistantState.LISTENING:
-            events = self.runtime.pipeline.process_chunk(chunk)
-            for event in events:
-                if event.kind in {"wake", "verified"}:
-                    self.runtime.capture.reset()
-                    self.bridge.status.emit("capturing", "Listening")
-                elif event.kind == "rejected":
-                    self.bridge.status.emit("listening", "Voice not recognized")
+            utterance = self.runtime.pipeline.collect_utterance(chunk)
+            if utterance is not None and not self._wake_busy:
+                self._wake_busy = True
+                threading.Thread(target=self._handle_wake_audio, args=(utterance,), daemon=True).start()
         elif state == AssistantState.CAPTURING:
             finished = self.runtime.capture.feed(chunk)
             if finished is not None:
                 threading.Thread(target=self.runtime.process_command_audio, args=(finished,), daemon=True).start()
+
+    def _handle_wake_audio(self, audio) -> None:  # noqa: ANN001
+        try:
+            result = self.runtime.process_wake_audio(audio)
+            if result.rejected:
+                self.bridge.status.emit("listening", "Voice not recognized")
+            elif result.wake:
+                self.runtime.capture.reset()
+                self.bridge.status.emit("capturing", "Listening")
+        finally:
+            self._wake_busy = False
+
+    def _preload_speech_models(self) -> None:
+        stt = getattr(self.runtime, "stt", None)
+        backends = getattr(stt, "backends", None)
+        if backends:
+            for backend in backends:
+                loader = getattr(backend, "ensure_loaded", None)
+                if callable(loader):
+                    loader()
+        detector = getattr(self.runtime, "detector", None)
+        for backend in getattr(detector, "backends", []) or []:
+            loader = getattr(backend, "ensure_loaded", None)
+            if callable(loader):
+                loader()
 
     def _hotkey_wake(self) -> None:
         threading.Thread(target=self.runtime.handle_hotkey, daemon=True).start()
@@ -198,6 +221,7 @@ class NovaApplication:
         self.hotkeys.start(mapping)
         self.tray.showMessage("Nova", "Listening for Hey Nova", self.tray.MessageIcon.Information, 2500)
         self.runtime.pipeline.reset_listen()
+        threading.Thread(target=self._preload_speech_models, daemon=True).start()
         return self.qt.exec()
 
     def quit(self) -> None:
