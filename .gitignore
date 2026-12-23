@@ -1,0 +1,53 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Nova local data (never commit secrets or voiceprints)
+*.log
+nova-data/
+.nova/
+secrets.json
+voiceprint/
+*.onnx
+*.bin
+models/
+
+# Packaging
+*.spec.bak
+installer/Output/
+*.exe
+!scripts/
+
+# PyInstaller
+*.manifest
