@@ -1,0 +1,15 @@
+Nova for Windows
+================
+
+Download NovaSetup.exe and double-click it. No Python install is required.
+The installer adds Start menu and desktop shortcuts, then you can launch Nova.
+
+Portable options:
+- Nova-Portable-1.0.0-win64.7z  (extract with 7-Zip, then run NovaAssistant.exe)
+- Nova-Portable-1.0.0-win64.zip.part00 and .part01
+  Reassemble on Windows with:
+    copy /b Nova-Portable-1.0.0-win64.zip.part00+Nova-Portable-1.0.0-win64.zip.part01 Nova-Portable-1.0.0-win64.zip
+  Then unzip and run NovaAssistant.exe.
+
+Windows 10/11 64-bit is required. Allow microphone access when Windows asks.
+After install, complete the voice enrollment wizard and say "Hey Nova".

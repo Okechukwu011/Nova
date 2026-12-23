@@ -33,15 +33,15 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 
-# Nova local data (never commit secrets or voiceprints)
+# Nova local data (never commit secrets or enrolled voiceprints)
 *.log
 nova-data/
 .nova/
 secrets.json
-voiceprint/
+/voiceprint/
 *.onnx
 *.bin
-models/
+/models/
 
 # Packaging
 *.spec.bak

@@ -2,7 +2,20 @@
 
 Nova is a native **Windows 10/11** voice-activated desktop assistant. Say **Hey Nova**, and it wakes, verifies the owner’s voice, listens for a command, and acts on the PC — similar to “Hey Siri” or “Hey Bixby”, built for Windows.
 
-Nova is a desktop application (system tray + floating voice overlay). It is not a web app.
+Nova is downloadable Windows software. Install it with `NovaSetup.exe` or run the portable `NovaAssistant.exe`. It is not a web app.
+
+## Download and install
+
+End users do not need Python, Git, or a compiler.
+
+1. Download **NovaSetup.exe**.
+2. Double-click the installer and follow the prompts.
+3. Launch **Nova** from the Start menu or desktop shortcut.
+4. Complete the first-run voice enrollment wizard.
+
+Portable builds are also available as `Nova-Portable-1.0.0-win64.7z`, or as a split zip (`Nova-Portable-1.0.0-win64.zip.part00` + `.part01`). Extract the portable build and run `NovaAssistant.exe`.
+
+Windows 10/11 64-bit and a microphone are required. Allow microphone access when Windows asks.
 
 ## Features
 
@@ -19,32 +32,17 @@ Nova is a desktop application (system tray + floating voice overlay). It is not 
 
 ## Requirements
 
-- Windows 10 or Windows 11
-- Python **3.10+** (64-bit recommended)
+- Windows 10 or Windows 11, 64-bit
 - A working microphone
 - Optional: [Ollama](https://ollama.com) for local models, or an OpenAI / xAI / Anthropic API key
-- Optional: `faster-whisper` for offline speech recognition
 
-## Install on Windows
+Python is required only if you are developing Nova from source.
+
+## Install from source (developers)
 
 1. Install Python 3.10+ from [python.org](https://www.python.org/downloads/windows/). Check **Add python.exe to PATH**.
-2. Open Command Prompt in this folder and run:
-
-```bat
-scripts\install.bat
-```
-
-3. Start Nova:
-
-```bat
-scripts\run.bat
-```
-
-Or:
-
-```bat
-.venv\Scripts\python.exe -m nova
-```
+2. Open Command Prompt in this folder and run `scripts\install.bat`.
+3. Start Nova with `scripts\run.bat`.
 
 On first launch Nova opens the **Voice Enrollment Wizard**. Speak “Hey Nova” and the calibration phrases 3–5 times. Audio and the voiceprint stay on this PC.
 
@@ -90,19 +88,27 @@ Nova can open and close common apps (Chrome, Edge, VS Code, Notepad, Calculator,
 
 Launch at Windows startup writes `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
 
-## Build a standalone `.exe`
+## Build the downloadable installer
+
+On Windows:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
 ```
 
-This creates `dist\NovaAssistant\NovaAssistant.exe` via PyInstaller (`packaging\nova.spec`).
+This creates `dist\NovaAssistant\NovaAssistant.exe` via PyInstaller, then `NovaSetup.exe` if Inno Setup is installed.
 
-To build a setup wizard, install [Inno Setup](https://jrsoftware.org/isinfo.php) and compile:
+On Linux, assemble the same downloadable Windows package with:
 
-```bat
-iscc installer\nova_setup.iss
+```bash
+bash scripts/build_downloadable.sh
 ```
+
+That produces:
+
+- `dist/NovaSetup.exe` — installer
+- `dist/Nova-Portable-1.0.0-win64.zip` — portable app
+- `dist/SHA256SUMS.txt`
 
 The GitHub Actions workflow `.github/workflows/build-windows.yml` runs tests, builds the Windows executable, and uploads the artifact.
 

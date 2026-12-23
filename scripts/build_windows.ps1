@@ -28,4 +28,19 @@ if (-not (Test-Path $Exe)) {
 }
 
 Write-Host "Built $Exe"
-Write-Host "Optional: compile installer\nova_setup.iss with Inno Setup to produce NovaSetup.exe"
+
+$Portable = Join-Path $Root "dist\Nova-Portable-1.0.0-win64.zip"
+if (Test-Path $Portable) { Remove-Item $Portable }
+Compress-Archive -Path (Join-Path $Root "dist\NovaAssistant\*") -DestinationPath $Portable
+Write-Host "Built $Portable"
+
+$Iscc = @(
+    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+    "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($Iscc) {
+    & $Iscc (Join-Path $Root "installer\nova_setup.iss")
+    Write-Host "Built NovaSetup.exe"
+} else {
+    Write-Host "Inno Setup not found. Install it to produce NovaSetup.exe, or use the portable zip."
+}
