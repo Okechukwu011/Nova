@@ -50,6 +50,22 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmd, int show) {
     SetEnvironmentVariableW(L"PYTHONHOME", NULL);
     SetEnvironmentVariableW(L"NOVA_HOME", exe_path);
 
+    wchar_t path_env[32768];
+    wchar_t new_path[32768];
+    DWORD path_len = GetEnvironmentVariableW(L"PATH", path_env, 32768);
+    if (path_len == 0 || path_len >= 32768) {
+        path_env[0] = L'\0';
+    }
+    _snwprintf(
+        new_path,
+        32768,
+        L"%s\\runtime;%s\\runtime\\Lib\\site-packages\\PyQt6\\Qt6\\bin;%s\\runtime\\Lib\\site-packages\\ctranslate2;%s",
+        exe_path,
+        exe_path,
+        exe_path,
+        path_env);
+    SetEnvironmentVariableW(L"PATH", new_path);
+
     STARTUPINFOW si;
     PROCESS_INFORMATION pi;
     ZeroMemory(&si, sizeof(si));

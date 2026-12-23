@@ -57,6 +57,22 @@ if [[ -d "$STAGE/runtime/Lib/site-packages/pywin32_system32" ]]; then
   cp -a "$STAGE/runtime/Lib/site-packages/pywin32_system32/." "$STAGE/runtime/"
 fi
 
+# faster-whisper/ctranslate2 and onnxruntime need the MSVC runtime beside the interpreter.
+QT_BIN="$STAGE/runtime/Lib/site-packages/PyQt6/Qt6/bin"
+if [[ -d "$QT_BIN" ]]; then
+  for dll in msvcp140.dll msvcp140_1.dll msvcp140_2.dll vcruntime140.dll vcruntime140_1.dll concrt140.dll; do
+    if [[ -f "$QT_BIN/$dll" ]]; then
+      cp -f "$QT_BIN/$dll" "$STAGE/runtime/$dll"
+      if [[ -d "$STAGE/runtime/Lib/site-packages/ctranslate2" ]]; then
+        cp -f "$QT_BIN/$dll" "$STAGE/runtime/Lib/site-packages/ctranslate2/$dll"
+      fi
+      if [[ -d "$STAGE/runtime/Lib/site-packages/onnxruntime/capi" ]]; then
+        cp -f "$QT_BIN/$dll" "$STAGE/runtime/Lib/site-packages/onnxruntime/capi/$dll"
+      fi
+    fi
+  done
+fi
+
 cp -a "$ROOT/src/nova" "$STAGE/app/nova"
 find "$STAGE/app" -type d -name '__pycache__' -prune -exec rm -rf {} +
 cp "$ROOT/README.md" "$STAGE/README.md"
