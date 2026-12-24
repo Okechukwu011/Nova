@@ -58,7 +58,7 @@ nova = "nova.__main__:main"
 nova-assistant = "nova.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/nova-assistant/nova"
+Homepage = "https://github.com/Okechukwu011/Nova"
 
 [tool.setuptools.packages.find]
 where = ["src"]

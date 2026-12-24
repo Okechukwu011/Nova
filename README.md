@@ -8,14 +8,17 @@ Nova is downloadable Windows software. Install it with `NovaSetup.exe` or run th
 
 End users do not need Python, Git, or a compiler.
 
-1. Download **NovaSetup.exe**.
-2. Double-click the installer and follow the prompts.
-3. Launch **Nova** from the Start menu or desktop shortcut.
-4. Complete the first-run voice enrollment wizard.
+1. Open the latest release: [https://github.com/Okechukwu011/Nova/releases/latest](https://github.com/Okechukwu011/Nova/releases/latest)
+2. Download **NovaSetup.exe**.
+3. Double-click the installer and follow the prompts.
+4. Launch **Nova** from the Start menu or desktop shortcut.
+5. Complete the first-run voice enrollment wizard.
 
-Portable builds are also available as `Nova-Portable-1.0.0-win64.7z`, or as split zip parts. If a download is split, reassemble the parts with `copy /b` as described in `DOWNLOAD.txt`, then extract and run `NovaAssistant.exe`.
+Portable builds are also on the release page as `Nova-Portable-1.0.0-win64.7z` and `Nova-Portable-1.0.0-win64.zip`. Extract the archive and run `NovaAssistant.exe`.
 
 Windows 10/11 64-bit and a microphone are required. Allow microphone access when Windows asks. The first speech-recognition use may download a local Whisper model into `%APPDATA%\Nova\models`.
+
+Step-by-step instructions are in [INSTALL.md](INSTALL.md).
 
 ## Features
 
@@ -134,10 +137,14 @@ src/nova/           Application package
   stt/ tts/ llm/    Speech and hybrid AI providers
   tools/            Windows control tools and safety
   ui/               Tray, overlay, settings, enrollment
-scripts/            install.bat, run.bat, build_windows.ps1
-packaging/nova.spec PyInstaller spec
-installer/          Inno Setup script
+scripts/            install.bat, run.bat, build_windows.ps1, build_downloadable.sh
+packaging/          PyInstaller spec and Windows launcher
+installer/          Inno Setup and NSIS scripts
 tests/              Automated tests
+INSTALL.md          End-user install guide
+DOWNLOAD.txt        Short download notes
+RELEASE.md          Release notes
+LICENSE             MIT license
 ```
 
 ## Privacy
